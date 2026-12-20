@@ -10,6 +10,9 @@ router.route("/")
     .post(auth, validate(courseValidation.createCourseValidation), courseController.createCourse)
     .get(courseController.getAllCourses);
 
+router.route("/active")
+    .get(courseController.getActiveCourses);
+
 router.route("/featured")
     .get(courseController.featuredCourses);
 

@@ -8,6 +8,18 @@ const populateCourse = { path: 'course', select: 'title fees' };
 const allowedTypes = ['enquiry', 'registration', 'general'];
 
 const createResponse = async (responseData) => {
+    if (responseData.responseType === 'registration') {
+        if (!responseData.course || !isValidObjectId(responseData.course)) {
+            throw new ApiError(400, 'Valid course ID is required for registration');
+        }
+        if (!responseData.qualification || !String(responseData.qualification).trim()) {
+            throw new ApiError(400, 'Qualification is required for registration');
+        }
+        const course = await Course.findById(responseData.course);
+        if (!course) {
+            throw new ApiError(400, 'Course not found');
+        }
+    }
     const created = await Response.create(responseData);
     const newResponse = await Response.findById(created._id).populate(populateCourse);
     try {

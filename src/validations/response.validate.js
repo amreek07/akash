@@ -6,9 +6,18 @@ const createResponseValidation = {
         email: Joi.string().email().required(),
         phone: Joi.string().required(),
         message: Joi.string().optional(),
-        course: Joi.string().optional(),
+        course: Joi.string().when('responseType', {
+            is: 'registration',
+            then: Joi.required(),
+            otherwise: Joi.optional(),
+        }),
+        qualification: Joi.string().when('responseType', {
+            is: 'registration',
+            then: Joi.required(),
+            otherwise: Joi.optional(),
+        }),
         referenceId: Joi.string().optional(),
-        responseType: Joi.string().default('general'),
+        responseType: Joi.string().valid('enquiry', 'registration', 'general').default('general'),
     })
 }
 
@@ -19,8 +28,9 @@ const updateResponseValidation = {
         phone: Joi.string().optional(),
         message: Joi.string().optional(),
         course: Joi.string().optional(),
+        qualification: Joi.string().optional(),
         referenceId: Joi.string().optional(),
-        responseType: Joi.string().default('general'),
+        responseType: Joi.string().valid('enquiry', 'registration', 'general').optional(),
     })
 }
 

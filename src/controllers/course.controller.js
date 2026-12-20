@@ -51,6 +51,14 @@ const featuredCourses = asyncHandler(async (req, res) => {
     res.status(200).json(new ApiResponse(200, courses, "Featured courses fetched successfully"));
 });
 
+const getActiveCourses = asyncHandler(async (req, res) => {
+    const { page, limit, category } = req.query;
+    const { courses, pagination } = await courseService.getActiveCourses(
+        { category },
+        { page: Number(page) || 1, limit: Number(limit) || 50 },
+    );
+    res.status(200).json(new ApiResponse(200, { courses, pagination }, "Active courses fetched successfully"));
+});
 
 module.exports = {
     createCourse,
@@ -61,5 +69,6 @@ module.exports = {
     toggleFeatured,
     togglePublished,
     featuredCourses,
+    getActiveCourses,
     courseStatusToggle,
 };

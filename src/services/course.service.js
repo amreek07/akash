@@ -110,8 +110,42 @@ const courseStatusToggle = async (id) => {
 }
 
 const getFeaturedCourses = async () => {
-    const courses = await Course.find({ isFeatured: true }).populate(populateCategory).sort({ createdAt: -1 });
+    const courses = await Course.find({
+        isFeatured: true,
+        isActive: true,
+        isParentActive: true,
+        isPublished: true,
+    }).populate(populateCategory).sort({ createdAt: -1 });
     return courses;
+}
+
+const getActiveCourses = async (filter = {}, options = {}) => {
+    const page = Math.max(1, Number(options.page) || 1);
+    const limit = Math.max(1, Number(options.limit) || 50);
+    const skip = (page - 1) * limit;
+    const query = { isActive: true, isParentActive: true, isPublished: true };
+    if (filter.category) {
+        if (!isValidObjectId(filter.category)) {
+            throw new ApiError(400, "Invalid category ID");
+        }
+        query.category = filter.category;
+    }
+    const courses = await Course.find(query)
+        .populate(populateCategory)
+        .skip(skip)
+        .limit(limit)
+        .sort({ createdAt: -1 });
+    const total = await Course.countDocuments(query);
+    const totalPages = Math.ceil(total / limit);
+    const pagination = {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+    };
+    return { courses, pagination };
 }
 
 const toggleParent = async (categoryId, status) => {
@@ -144,6 +178,7 @@ module.exports = {
     deleteCourse,
     courseStatusToggle,
     getFeaturedCourses,
+    getActiveCourses,
     toggleParent,
     toggleFeatured,
     togglePublished,

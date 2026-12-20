@@ -14,7 +14,7 @@ router
   )
   .get(auth, categoryController.getAllCategories);
 
-  router.route('/active').get(auth, categoryController.activeCategories);
+  router.route('/active').get(categoryController.activeCategories);
 
 router
   .route("/:id")

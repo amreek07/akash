@@ -20,6 +20,16 @@ const responseSchema = new mongoose.Schema({
     course: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Course',
+        required: function () {
+            return this.responseType === 'registration';
+        },
+    },
+    qualification: {
+        type: String,
+        trim: true,
+        required: function () {
+            return this.responseType === 'registration';
+        },
     },
     referenceId:{
         type: mongoose.Schema.Types.ObjectId,
