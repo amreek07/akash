@@ -8,10 +8,10 @@ const courseController = require("../../controllers/course.controller");
 
 router.route("/")
     .post(auth, validate(courseValidation.createCourseValidation), courseController.createCourse)
-    .get(auth, courseController.getAllCourses);
+    .get(courseController.getAllCourses);
 
 router.route("/featured")
-    .get(auth, courseController.featuredCourses);
+    .get(courseController.featuredCourses);
 
 router.route("/featured/:id")
     .patch(auth, validate(courseValidation.courseIdValidation), courseController.toggleFeatured);

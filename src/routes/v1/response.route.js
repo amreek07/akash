@@ -8,8 +8,7 @@ const responseController = require("../../controllers/response.controller");
 router
   .route("/")
   .post(
-    auth,
-    validate(responseValidation.createResponseValidation),
+     validate(responseValidation.createResponseValidation),
     responseController.createResponse
   )
   .get(auth, responseController.getAllResponses);
