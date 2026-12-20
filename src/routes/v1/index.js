@@ -9,6 +9,7 @@ const notificationRoutes = require('./notification.route');
 const partnerRoutes = require('./partner.route');
 const studentRoutes = require('./student.route');
 const dashboardRoutes = require('./dashboard.route');
+const reviewRoutes = require('./review.route');
 const router = express.Router();
 
 router.use('/auth', authRoutes);
@@ -21,5 +22,6 @@ router.use('/notification', notificationRoutes);
 router.use('/partner', partnerRoutes);
 router.use('/student', studentRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/review', reviewRoutes);
 
 module.exports = router;

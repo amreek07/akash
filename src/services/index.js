@@ -10,3 +10,4 @@ module.exports.notificationService = require('./notification.service');
 module.exports.partnerService = require('./partner.service');
 module.exports.studentService = require('./student.service');
 module.exports.dashboardService = require('./dashboard.service');
+module.exports.reviewService = require('./review.service');

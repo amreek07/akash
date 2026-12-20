@@ -19,6 +19,9 @@ export const paths = {
   studentNew: '/students/new',
   studentDetails: (id) => `/students/${id}`,
   studentEdit: (id) => `/students/${id}/edit`,
+  reviews: '/reviews',
+  reviewNew: '/reviews/new',
+  reviewEdit: (id) => `/reviews/${id}/edit`,
   profile: '/profile',
   profileEdit: '/profile/edit',
   changePassword: '/profile/change-password',
@@ -48,6 +51,8 @@ export const pageTitles = {
   [paths.partnerNew]: 'Add partner',
   [paths.students]: 'Students',
   [paths.studentNew]: 'Add student',
+  [paths.reviews]: 'Reviews',
+  [paths.reviewNew]: 'Add review',
   [paths.profile]: 'Profile',
   [paths.profileEdit]: 'Edit profile',
   [paths.changePassword]: 'Change password',
@@ -71,6 +76,7 @@ export function resolvePageTitle(pathname) {
   if (/^\/partners\/[^/]+\/edit$/.test(pathname)) return 'Edit partner'
   if (/^\/students\/[^/]+\/edit$/.test(pathname)) return 'Edit student'
   if (/^\/students\/[^/]+$/.test(pathname)) return 'Student details'
+  if (/^\/reviews\/[^/]+\/edit$/.test(pathname)) return 'Edit review'
   if (/^\/responses\/(registrations|enquiries|general)\/[^/]+$/.test(pathname)) return 'Response details'
   if (/^\/content\/gallery\/[^/]+\/edit$/.test(pathname)) return 'Edit image'
   return 'Coding Hubs Institute'

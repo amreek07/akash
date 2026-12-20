@@ -32,6 +32,12 @@ export const adminNavigation = [
     description: 'Enrolled students',
   },
   {
+    label: 'Reviews',
+    to: paths.reviews,
+    icon: 'reviews',
+    description: 'Student reviews and ratings',
+  },
+  {
     label: 'Responses',
     to: '/responses',
     icon: 'inbox',

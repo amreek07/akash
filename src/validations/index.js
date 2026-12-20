@@ -7,3 +7,4 @@ module.exports.galleryValidation = require('./gallery.validation');
 module.exports.notificationValidation = require('./notification.validation');
 module.exports.partnerValidation = require('./partner.validation');
 module.exports.studentValidation = require('./student.validation');
+module.exports.reviewValidation = require('./review.validation');
