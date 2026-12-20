@@ -24,7 +24,7 @@ const getAllReviews = asyncHandler(async (req, res) => {
     const { search, page, limit } = req.query;
     const { reviews, pagination } = await reviewService.getAllReviews(
         { search },
-        { page: Number(page) || 1, limit: Number(limit) || 50 },
+        { page: Number(page) || 1, limit: Number(limit) || 20 },
     );
     res.status(200).json(
         new ApiResponse(
