@@ -16,6 +16,7 @@ export const endpoints = {
   courseFeatured: (id) => `/course/featured/${id}`,
   coursePublished: (id) => `/course/published/${id}`,
   footer: '/footer',
+  about: '/about',
   gallery: '/gallery',
   galleryItem: (id) => `/gallery/${id}`,
   responses: '/response',

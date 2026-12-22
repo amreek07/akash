@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { aboutApi } from '@/api/aboutApi'
 import { footerApi } from '@/api/footerApi'
 import { galleryApi } from '@/api/galleryApi'
 import { seedAbout, seedFooter, seedGeneral } from '@/constants/content'
@@ -39,6 +40,28 @@ export function toFooter(item) {
     youtube: source.youtube || '',
     copyright: source.copyright || seedFooter.copyright,
   }
+}
+
+export function toAbout(item) {
+  const source = item || seedAbout
+  return {
+    id: String(source.id || source._id || ''),
+    heroEyebrow: source.heroEyebrow || '',
+    heroTitle: source.heroTitle || '',
+    heroDescription: source.heroDescription || '',
+    storyImage: source.storyImage || '',
+    storyEyebrow: source.storyEyebrow || '',
+    storyTitle: source.storyTitle || '',
+    storyBody: source.storyBody || '',
+    missionTitle: source.missionTitle || '',
+    missionText: source.missionText || '',
+    valuesTitle: source.valuesTitle || '',
+    valuesText: source.valuesText || '',
+  }
+}
+
+function unwrapAbout(data) {
+  return toAbout(data?.about || data)
 }
 
 export function toGalleryItem(item) {
@@ -117,6 +140,32 @@ export const updateFooter = createAsyncThunk('content/updateFooter', async (payl
       return rejectWithValue('Footer was saved, but the server did not return it.')
     }
     return footer
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error))
+  }
+})
+
+export const fetchAbout = createAsyncThunk('content/fetchAbout', async (_, { rejectWithValue }) => {
+  try {
+    const data = await aboutApi.get()
+    const about = unwrapAbout(data)
+    if (!about.heroTitle && !about.id) {
+      return rejectWithValue('About content was not returned by the server.')
+    }
+    return about
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error))
+  }
+})
+
+export const updateAbout = createAsyncThunk('content/updateAbout', async (payload, { rejectWithValue }) => {
+  try {
+    const data = await aboutApi.update(payload)
+    const about = unwrapAbout(data)
+    if (!about.heroTitle && !about.id) {
+      return rejectWithValue('About was saved, but the server did not return it.')
+    }
+    return about
   } catch (error) {
     return rejectWithValue(getErrorMessage(error))
   }
@@ -207,10 +256,13 @@ const contentSlice = createSlice({
     galleryError: null,
     footer: preview?.footer || seedFooter,
     general: preview?.general || seedGeneral,
-    about: preview?.about || seedAbout,
+    about: preview?.about ? toAbout(preview.about) : seedAbout,
     footerStatus: 'idle',
     footerRequest: '',
     footerError: null,
+    aboutStatus: 'idle',
+    aboutRequest: '',
+    aboutError: null,
   },
   reducers: {
     saveFooter(state, action) {
@@ -220,11 +272,15 @@ const contentSlice = createSlice({
       state.general = action.payload
     },
     saveAbout(state, action) {
-      state.about = action.payload
+      state.about = toAbout(action.payload)
     },
     clearFooterFeedback(state) {
       state.footerError = null
       if (state.footerStatus !== 'loading') state.footerStatus = 'idle'
+    },
+    clearAboutFeedback(state) {
+      state.aboutError = null
+      if (state.aboutStatus !== 'loading') state.aboutStatus = 'idle'
     },
     clearGalleryFeedback(state) {
       state.galleryError = null
@@ -264,6 +320,38 @@ const contentSlice = createSlice({
         state.footerStatus = 'failed'
         state.footerRequest = action.type
         state.footerError = action.payload || 'Unable to save footer content.'
+      })
+      .addCase(fetchAbout.pending, (state, action) => {
+        state.aboutStatus = 'loading'
+        state.aboutRequest = action.type
+        state.aboutError = null
+      })
+      .addCase(fetchAbout.fulfilled, (state, action) => {
+        state.aboutStatus = 'succeeded'
+        state.aboutRequest = action.type
+        state.about = action.payload
+        state.aboutError = null
+      })
+      .addCase(fetchAbout.rejected, (state, action) => {
+        state.aboutStatus = 'failed'
+        state.aboutRequest = action.type
+        state.aboutError = action.payload || 'Unable to load about content.'
+      })
+      .addCase(updateAbout.pending, (state, action) => {
+        state.aboutStatus = 'loading'
+        state.aboutRequest = action.type
+        state.aboutError = null
+      })
+      .addCase(updateAbout.fulfilled, (state, action) => {
+        state.aboutStatus = 'succeeded'
+        state.aboutRequest = action.type
+        state.about = action.payload
+        state.aboutError = null
+      })
+      .addCase(updateAbout.rejected, (state, action) => {
+        state.aboutStatus = 'failed'
+        state.aboutRequest = action.type
+        state.aboutError = action.payload || 'Unable to save about content.'
       })
       .addCase(fetchGallery.pending, (state, action) => {
         state.galleryStatus = 'loading'
@@ -356,5 +444,12 @@ const contentSlice = createSlice({
   },
 })
 
-export const { saveFooter, saveGeneral, saveAbout, clearFooterFeedback, clearGalleryFeedback } = contentSlice.actions
+export const {
+  saveFooter,
+  saveGeneral,
+  saveAbout,
+  clearFooterFeedback,
+  clearAboutFeedback,
+  clearGalleryFeedback,
+} = contentSlice.actions
 export default contentSlice.reducer

@@ -5,6 +5,7 @@ module.exports.categoryService = require('./category.service');
 module.exports.courseService = require('./course.service');
 module.exports.responseService = require('./response.service');
 module.exports.footerService = require('./footer.service');
+module.exports.aboutService = require('./about.service');
 module.exports.galleryService = require('./gallery.service');
 module.exports.notificationService = require('./notification.service');
 module.exports.partnerService = require('./partner.service');

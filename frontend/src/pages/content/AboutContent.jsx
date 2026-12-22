@@ -1,14 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Alert from '@/components/common/Alert'
 import Button from '@/components/common/Button'
 import TextArea from '@/components/common/TextArea'
 import TextField from '@/components/common/TextField'
 import AboutPreview from '@/components/content/AboutPreview'
 import ContentTabs from '@/components/content/ContentTabs'
-import ImageField from '@/components/content/ImageField'
-import { instituteName, seedAbout } from '@/constants/content'
+import { instituteName } from '@/constants/content'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { saveAbout } from '@/store/slices/contentSlice'
+import {
+  clearAboutFeedback,
+  fetchAbout,
+  toAbout,
+  updateAbout,
+} from '@/store/slices/contentSlice'
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 
 const requiredFields = [
   ['heroEyebrow', 'Eyebrow is required.'],
@@ -25,31 +31,77 @@ const requiredFields = [
 
 export default function AboutContent() {
   const dispatch = useAppDispatch()
-  const stored = useAppSelector((state) => state.content.about) || seedAbout
-  const [about, setAbout] = useState(stored)
+  const stored = useAppSelector((state) => state.content.about)
+  const { aboutStatus, aboutRequest, aboutError } = useAppSelector((state) => state.content)
+  const [about, setAbout] = useState(() => toAbout(stored))
+  const [storyImageFile, setStoryImageFile] = useState(null)
   const [errors, setErrors] = useState({})
   const [saved, setSaved] = useState(false)
+  const loading = aboutStatus === 'loading' && aboutRequest.startsWith('content/fetchAbout')
+  const saving = aboutStatus === 'loading' && aboutRequest.startsWith('content/updateAbout')
+  const failed = aboutStatus === 'failed' ? aboutError : null
+
+  useEffect(() => {
+    dispatch(clearAboutFeedback())
+    dispatch(fetchAbout())
+  }, [dispatch])
+
+  useEffect(() => {
+    setAbout(toAbout(stored))
+    setStoryImageFile(null)
+    setErrors({})
+  }, [stored])
+
+  useEffect(() => {
+    return () => {
+      if (about.storyImage?.startsWith('blob:')) URL.revokeObjectURL(about.storyImage)
+    }
+  }, [about.storyImage])
 
   function update(field, value) {
     setAbout((current) => ({ ...current, [field]: value }))
     setSaved(false)
   }
 
-  function handleSubmit(event) {
+  function handleStoryImage(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setErrors((current) => ({ ...current, storyImage: 'Choose an image file.' }))
+      return
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setErrors((current) => ({ ...current, storyImage: 'Image must be 5MB or smaller.' }))
+      return
+    }
+    if (about.storyImage?.startsWith('blob:')) URL.revokeObjectURL(about.storyImage)
+    setStoryImageFile(file)
+    update('storyImage', URL.createObjectURL(file))
+    setErrors((current) => ({ ...current, storyImage: '' }))
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault()
     const nextErrors = {}
     requiredFields.forEach(([field, message]) => {
-      nextErrors[field] = about[field].trim() ? '' : message
+      nextErrors[field] = String(about[field] || '').trim() ? '' : message
     })
     setErrors(nextErrors)
     if (Object.values(nextErrors).some(Boolean)) return
 
-    const savedAbout = { ...about }
+    const formData = new FormData()
     requiredFields.forEach(([field]) => {
-      savedAbout[field] = about[field].trim()
+      formData.append(field, String(about[field] || '').trim())
     })
-    dispatch(saveAbout(savedAbout))
-    setSaved(true)
+    if (storyImageFile) {
+      formData.append('storyImage', storyImageFile)
+    }
+
+    const result = await dispatch(updateAbout(formData))
+    if (updateAbout.fulfilled.match(result)) {
+      setSaved(true)
+      setStoryImageFile(null)
+    }
   }
 
   return (
@@ -64,7 +116,9 @@ export default function AboutContent() {
       </div>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-        {saved ? <Alert tone="success">About us content saved for this visit.</Alert> : null}
+        {loading ? <Alert tone="info">Loading about content.</Alert> : null}
+        {failed ? <Alert>{failed}</Alert> : null}
+        {saved ? <Alert tone="success">About us content saved.</Alert> : null}
 
         <section className="space-y-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">Introduction</h3>
@@ -94,12 +148,21 @@ export default function AboutContent() {
 
         <section className="space-y-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">Our story</h3>
-          <ImageField
-            label="Image"
-            value={about.storyImage}
-            emptyLabel="Choose the story image"
-            onChange={(storyImage) => update('storyImage', storyImage)}
-          />
+          <div>
+            <p className="mb-1.5 text-sm font-medium text-heading">Image</p>
+            <label className="flex min-h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-line bg-surface text-center">
+              {about.storyImage ? (
+                <img src={about.storyImage} alt="" className="max-h-56 w-full object-cover" />
+              ) : (
+                <span className="px-6 py-10 text-sm text-muted">Choose the story image</span>
+              )}
+              <input type="file" accept="image/*" className="sr-only" onChange={handleStoryImage} />
+            </label>
+            {errors.storyImage ? <p className="mt-1.5 text-xs text-red-600">{errors.storyImage}</p> : null}
+            {about.storyImage ? (
+              <p className="mt-2 text-xs text-muted">Choose another file to replace this image.</p>
+            ) : null}
+          </div>
           <TextField
             label="Eyebrow"
             name="storyEyebrow"
@@ -164,7 +227,9 @@ export default function AboutContent() {
         </section>
 
         <div className="flex justify-end">
-          <Button type="submit">Save about us</Button>
+          <Button type="submit" loading={saving}>
+            Save about us
+          </Button>
         </div>
       </form>
 

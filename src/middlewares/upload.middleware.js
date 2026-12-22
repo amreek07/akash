@@ -5,8 +5,10 @@ const ApiError = require('../utils/ApiError');
 
 const avatarDir = path.join(__dirname, '../../public/uploads/avatars');
 const galleryDir = path.join(__dirname, '../../public/uploads/gallery');
+const aboutDir = path.join(__dirname, '../../public/uploads/about');
 fs.mkdirSync(avatarDir, { recursive: true });
 fs.mkdirSync(galleryDir, { recursive: true });
+fs.mkdirSync(aboutDir, { recursive: true });
 
 function createImageUpload({ directory, field, maxBytes, label }) {
     const storage = multer.diskStorage({
@@ -56,4 +58,11 @@ const uploadGalleryImage = createImageUpload({
     label: 'Gallery image',
 });
 
-module.exports = { uploadAvatar, uploadGalleryImage, avatarDir, galleryDir };
+const uploadAboutImage = createImageUpload({
+    directory: aboutDir,
+    field: 'storyImage',
+    maxBytes: 5 * 1024 * 1024,
+    label: 'About story image',
+});
+
+module.exports = { uploadAvatar, uploadGalleryImage, uploadAboutImage, avatarDir, galleryDir, aboutDir };
