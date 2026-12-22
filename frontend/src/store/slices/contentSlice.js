@@ -40,6 +40,7 @@ export function toFooter(item) {
     instagram: source.instagram || '',
     youtube: source.youtube || '',
     copyright: source.copyright || seedFooter.copyright,
+    admissionsLine: source.admissionsLine || seedFooter.admissionsLine,
   }
 }
 

@@ -27,6 +27,7 @@ const updateFooterValidation = {
         instagram: Joi.string().allow('').optional(),
         youtube: Joi.string().allow('').optional(),
         copyright: Joi.string().allow('').optional(),
+        admissionsLine: Joi.string().trim().min(1).required(),
     }),
 };
 

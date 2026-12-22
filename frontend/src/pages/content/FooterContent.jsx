@@ -80,6 +80,7 @@ export default function FooterContent() {
       phone: footer.phone.trim() ? '' : 'Phone is required.',
       email: validateEmail(footer.email),
       copyright: footer.copyright.trim() ? '' : 'Copyright line is required.',
+      admissionsLine: footer.admissionsLine.trim() ? '' : 'Admissions line is required.',
       quickLinks: footer.quickLinks.some((link) => !link.label.trim()) ? 'Every quick link needs a label.' : '',
       popularCourses: footer.popularCourses.some((course) => !course.label.trim())
         ? 'Every popular course needs a name.'
@@ -98,6 +99,7 @@ export default function FooterContent() {
       instagram: footer.instagram.trim(),
       youtube: footer.youtube.trim(),
       copyright: footer.copyright.trim(),
+      admissionsLine: footer.admissionsLine.trim(),
       quickLinks: footer.quickLinks.map((link) => ({
         id: link.id,
         label: link.label.trim(),
@@ -292,17 +294,23 @@ export default function FooterContent() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">Copyright</h3>
-          <div className="mt-4">
-            <TextField
-              label="Copyright line"
-              name="copyright"
-              value={footer.copyright}
-              error={errors.copyright}
-              onChange={(event) => update('copyright', event.target.value)}
-            />
-          </div>
+        <section className="space-y-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
+          <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted">Bottom bar</h3>
+          <TextField
+            label="Copyright line"
+            name="copyright"
+            value={footer.copyright}
+            error={errors.copyright}
+            onChange={(event) => update('copyright', event.target.value)}
+          />
+          <TextField
+            label="Admissions line"
+            name="admissionsLine"
+            value={footer.admissionsLine}
+            error={errors.admissionsLine}
+            placeholder="Admissions Open 2026-27"
+            onChange={(event) => update('admissionsLine', event.target.value)}
+          />
         </section>
 
         <div className="flex justify-end">

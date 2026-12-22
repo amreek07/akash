@@ -26,6 +26,7 @@ const defaultFooter = {
     instagram: 'https://instagram.com',
     youtube: 'https://youtube.com',
     copyright: '© 2026 Coding Hubs Institute. All rights reserved.',
+    admissionsLine: 'Admissions Open 2026-27',
 };
 
 function mapList(items = []) {
@@ -44,6 +45,11 @@ const getFooter = async () => {
     let footer = await Footer.findOne().sort({ createdAt: 1 });
     if (!footer) {
         footer = await Footer.create(defaultFooter);
+        return footer;
+    }
+    if (!footer.admissionsLine) {
+        footer.admissionsLine = defaultFooter.admissionsLine;
+        await footer.save();
     }
     return footer;
 };
@@ -59,6 +65,7 @@ const updateFooter = async (payload) => {
     footer.instagram = payload.instagram || '';
     footer.youtube = payload.youtube || '';
     footer.copyright = payload.copyright || '';
+    footer.admissionsLine = payload.admissionsLine || '';
     footer.quickLinks = mapList(payload.quickLinks);
     footer.popularCourses = mapList(payload.popularCourses);
     await footer.save();

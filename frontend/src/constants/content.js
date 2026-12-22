@@ -83,4 +83,5 @@ export const seedFooter = {
   instagram: 'https://instagram.com',
   youtube: 'https://youtube.com',
   copyright: '© 2026 Coding Hubs Institute. All rights reserved.',
+  admissionsLine: 'Admissions Open 2026-27',
 }

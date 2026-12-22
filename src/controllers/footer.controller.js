@@ -25,6 +25,7 @@ function toFooter(footer) {
         instagram: data.instagram || '',
         youtube: data.youtube || '',
         copyright: data.copyright || '',
+        admissionsLine: data.admissionsLine || '',
     };
 }
 

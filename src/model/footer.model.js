@@ -71,6 +71,11 @@ const footerSchema = new mongoose.Schema(
             default: '',
             trim: true,
         },
+        admissionsLine: {
+            type: String,
+            default: '',
+            trim: true,
+        },
     },
     { timestamps: true },
 );
