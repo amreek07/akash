@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { aboutApi } from '@/api/aboutApi'
 import { footerApi } from '@/api/footerApi'
 import { galleryApi } from '@/api/galleryApi'
+import { homeApi } from '@/api/homeApi'
 import { seedAbout, seedFooter, seedGeneral } from '@/constants/content'
 import { getErrorMessage } from '@/utils/apiError'
 
@@ -64,6 +65,33 @@ function unwrapAbout(data) {
   return toAbout(data?.about || data)
 }
 
+export function toHome(item) {
+  const source = item || seedGeneral
+  return {
+    id: String(source.id || source._id || ''),
+    logo: source.logo || '',
+    heroImage: source.heroImage || '',
+    badgeText: source.badgeText || source.admissionYear || '',
+    heading: source.heading || '',
+    headingHighlight: source.headingHighlight || '',
+    description: source.description || '',
+    recognition: source.recognition || '',
+    rating: source.rating || '',
+    scholarship: source.scholarship || '',
+    stats: Array.isArray(source.stats)
+      ? source.stats.map((stat, index) => ({
+          id: String(stat.id || stat._id || `st-${index}`),
+          value: stat.value || '',
+          label: stat.label || '',
+        }))
+      : seedGeneral.stats.map((stat) => ({ ...stat })),
+  }
+}
+
+function unwrapHome(data) {
+  return toHome(data?.home || data)
+}
+
 export function toGalleryItem(item) {
   if (!item) return null
   return {
@@ -95,7 +123,7 @@ function loadPreview() {
     return {
       gallery: fromPreviewGallery(parsed.gallery),
       footer: toFooter(parsed.footer),
-      general: parsed.general || seedGeneral,
+      general: toHome(parsed.general || seedGeneral),
       about: parsed.about || seedAbout,
     }
   } catch {
@@ -140,6 +168,32 @@ export const updateFooter = createAsyncThunk('content/updateFooter', async (payl
       return rejectWithValue('Footer was saved, but the server did not return it.')
     }
     return footer
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error))
+  }
+})
+
+export const fetchHome = createAsyncThunk('content/fetchHome', async (_, { rejectWithValue }) => {
+  try {
+    const data = await homeApi.get()
+    const home = unwrapHome(data)
+    if (!home.heading && !home.id) {
+      return rejectWithValue('Home content was not returned by the server.')
+    }
+    return home
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error))
+  }
+})
+
+export const updateHome = createAsyncThunk('content/updateHome', async (payload, { rejectWithValue }) => {
+  try {
+    const data = await homeApi.update(payload)
+    const home = unwrapHome(data)
+    if (!home.heading && !home.id) {
+      return rejectWithValue('Home was saved, but the server did not return it.')
+    }
+    return home
   } catch (error) {
     return rejectWithValue(getErrorMessage(error))
   }
@@ -255,11 +309,14 @@ const contentSlice = createSlice({
     galleryRequest: '',
     galleryError: null,
     footer: preview?.footer || seedFooter,
-    general: preview?.general || seedGeneral,
+    general: preview?.general ? toHome(preview.general) : seedGeneral,
     about: preview?.about ? toAbout(preview.about) : seedAbout,
     footerStatus: 'idle',
     footerRequest: '',
     footerError: null,
+    homeStatus: 'idle',
+    homeRequest: '',
+    homeError: null,
     aboutStatus: 'idle',
     aboutRequest: '',
     aboutError: null,
@@ -269,7 +326,7 @@ const contentSlice = createSlice({
       state.footer = toFooter(action.payload)
     },
     saveGeneral(state, action) {
-      state.general = action.payload
+      state.general = toHome(action.payload)
     },
     saveAbout(state, action) {
       state.about = toAbout(action.payload)
@@ -277,6 +334,10 @@ const contentSlice = createSlice({
     clearFooterFeedback(state) {
       state.footerError = null
       if (state.footerStatus !== 'loading') state.footerStatus = 'idle'
+    },
+    clearHomeFeedback(state) {
+      state.homeError = null
+      if (state.homeStatus !== 'loading') state.homeStatus = 'idle'
     },
     clearAboutFeedback(state) {
       state.aboutError = null
@@ -289,6 +350,38 @@ const contentSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchHome.pending, (state, action) => {
+        state.homeStatus = 'loading'
+        state.homeRequest = action.type
+        state.homeError = null
+      })
+      .addCase(fetchHome.fulfilled, (state, action) => {
+        state.homeStatus = 'succeeded'
+        state.homeRequest = action.type
+        state.general = action.payload
+        state.homeError = null
+      })
+      .addCase(fetchHome.rejected, (state, action) => {
+        state.homeStatus = 'failed'
+        state.homeRequest = action.type
+        state.homeError = action.payload || 'Unable to load home content.'
+      })
+      .addCase(updateHome.pending, (state, action) => {
+        state.homeStatus = 'loading'
+        state.homeRequest = action.type
+        state.homeError = null
+      })
+      .addCase(updateHome.fulfilled, (state, action) => {
+        state.homeStatus = 'succeeded'
+        state.homeRequest = action.type
+        state.general = action.payload
+        state.homeError = null
+      })
+      .addCase(updateHome.rejected, (state, action) => {
+        state.homeStatus = 'failed'
+        state.homeRequest = action.type
+        state.homeError = action.payload || 'Unable to save home content.'
+      })
       .addCase(fetchFooter.pending, (state, action) => {
         state.footerStatus = 'loading'
         state.footerRequest = action.type
@@ -449,6 +542,7 @@ export const {
   saveGeneral,
   saveAbout,
   clearFooterFeedback,
+  clearHomeFeedback,
   clearAboutFeedback,
   clearGalleryFeedback,
 } = contentSlice.actions

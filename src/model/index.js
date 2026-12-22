@@ -6,6 +6,7 @@ module.exports.Partner = require('./partner.model');
 module.exports.Student = require('./student.model');
 module.exports.Footer = require('./footer.model');
 module.exports.About = require('./about.model');
+module.exports.Home = require('./home.model');
 module.exports.Gallery = require('./gallery.model');
 module.exports.Notification = require('./notification.model');
 module.exports.Review = require('./review.model');

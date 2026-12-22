@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { paths } from '@/routes/paths'
 
 const tabs = [
-  { to: paths.contentGeneral, label: 'General' },
+  { to: paths.contentGeneral, label: 'Home' },
   { to: paths.contentAbout, label: 'About us' },
   { to: paths.contentGallery, label: 'Gallery' },
   { to: paths.contentFooter, label: 'Footer' },

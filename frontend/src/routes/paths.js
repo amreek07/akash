@@ -60,7 +60,7 @@ export const pageTitles = {
   [paths.responses]: 'Responses',
   '/responses/enquiries': 'Responses',
   '/responses/general': 'Responses',
-  [paths.contentGeneral]: 'General',
+  [paths.contentGeneral]: 'Home',
   [paths.contentAbout]: 'About us',
   [paths.contentGallery]: 'Gallery',
   [paths.galleryNew]: 'Add image',

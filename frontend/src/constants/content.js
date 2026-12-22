@@ -2,7 +2,21 @@ export const instituteName = 'Coding Hubs Institute'
 
 export const seedGeneral = {
   logo: '',
-  admissionYear: '2026-27',
+  heroImage: '',
+  badgeText: 'Admissions Open 2026-27',
+  heading: "Punjab's Trusted Institute for Computer & University Education",
+  headingHighlight: 'Computer & University',
+  description:
+    '5000+ students, 100+ courses, expert faculty & 100% placement assistance. Build your career with certified computer courses & UGC-recognised university degrees.',
+  recognition: 'Govt. Recognised',
+  rating: '4.9 Google Rating',
+  scholarship: 'Scholarship Available',
+  stats: [
+    { id: 'st1', value: '5000+', label: 'Students Trained' },
+    { id: 'st2', value: '100+', label: 'Courses Offered' },
+    { id: 'st3', value: '4.9', label: 'Google Rating' },
+    { id: 'st4', value: '15+', label: 'Expert Faculty' },
+  ],
 }
 
 export const seedAbout = {
