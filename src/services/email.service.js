@@ -1,7 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { transporter } = require('../config/nodeMailer');
-const config = require('../config/config');
+const { sendGmailMessage } = require('../config/gmail');
 
 const templatesDir = path.join(__dirname, '../templates/emails');
 const cache = {};
@@ -52,13 +51,7 @@ function renderEmail(contentFile, vars) {
 }
 
 const sendEmail = async ({ to, subject, text, html }) => {
-    await transporter.sendMail({
-        from: config.email.from,
-        to,
-        subject,
-        text,
-        html,
-    });
+    await sendGmailMessage({ to, subject, text, html });
 };
 
 const sendLoginOtp = async (to, otp, name) => {
